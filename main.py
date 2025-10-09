@@ -30,32 +30,27 @@ def salvar_csv_com_resultado_verificao_url(resultados, arquivo_csv):
 
 def verificar_status_url(url):
     url = url.strip()
+
+    inicio = time.time()
     try:
-        inicio = time.time()
         response = urllib.request.urlopen(url)
-        fim = time.time()
-
-        tempo_resposta = str(round(fim - inicio, 2)).replace(".", ",")
-
         status_code = response.getcode()
-
-        if status_code == 200:
-            resultado = "OK"
-        elif status_code == 404:
-            resultado = "Não Encontrado"
-        elif status_code == 500:
-            resultado = "Erro no Servidor"
-        else:
-            resultado = "Outro status"
-
-    except urllib.error.HTTPError as e:
+    except urllib.error.HTTPError as e:  # erros HTTP (404, 500, etc)
         status_code = e.code
-        resultado = "Erro HTTP"
-        tempo_resposta = None
-    except urllib.error.URLError as e:
+    except urllib.error.URLError as e:  # problemas de conexão, DNS, etc
         status_code = None
-        resultado = "URL inválida ou servidor inacessível"
-        tempo_resposta = None
+    fim = time.time()
+
+    tempo_resposta = str(round(fim - inicio, 2)).replace(".", ",")
+
+    if status_code == 200:
+        resultado = "OK"
+    elif status_code == 404:
+        resultado = "Não Encontrado"
+    elif status_code == 500:
+        resultado = "Erro no Servidor"
+    else:
+        resultado = "Outro status"
 
     print(f"{url} - {status_code} - {resultado} - {tempo_resposta}s")
     return {
